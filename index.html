@@ -1754,6 +1754,7 @@
                 <span id="dataStatusChip" class="data-chip sim nowrap">擬似データ</span>
                 <button id="refreshQuoteBtn" type="button" class="data-link nowrap">↻ 更新</button>
                 <button id="manualQuoteBtn" type="button" class="data-link nowrap">手入力</button>
+                <button id="deleteStockTopBtn" type="button" class="data-link nowrap" style="color:#fca5a5">この銘柄を削除</button>
               </div>
               <div id="dataStatusNote" class="data-note"></div>
               <div id="insightBox" class="insight-wrap hidden">
@@ -3281,6 +3282,8 @@
         if (Number.isFinite(rsi)) stock.rsi = Number(rsi.toFixed(1));
         if (avgVol > 0 && last.vol > 0) stock.volRatio = `${(last.vol / avgVol).toFixed(1)}x`;
         if (result.meta.currency === 'JPY' || result.meta.currency === 'USD') stock.currency = result.meta.currency;
+        const metaName = result.meta.longName || result.meta.shortName;
+        if (stock.nameAuto && metaName) { stock.name = metaName; stock.nameAuto = false; }
         stock.history = stock.history || {};
         stock.history['3M'] = barsToSeries('3M', bars, tz);
         stock.history['1M'] = barsToSeries('1M', bars.slice(-22), tz);
@@ -3350,7 +3353,10 @@
               summary.ok++;
             } catch (error) {
               stock.lastFail = Date.now();
-              if (error.code === 'symbol') summary.symbol++;
+              if (error.code === 'symbol') {
+                summary.symbol++;
+                if (opts.notifySymbol) showToast(`${stock.ticker} は取得元に見つかりません。コードを確認してください`);
+              }
               else {
                 summary.network++;
                 if (summary.ok === 0 && !opts.manual) abort = true;   // network is down: do not hammer every stock
@@ -4034,7 +4040,12 @@
         let rawName = document.getElementById('newName').value.trim();
         const searchRaw = document.getElementById('stockDirectorySearch').value.trim();
 
-        if (!rawTicker && !rawName && searchRaw) {
+        let nameIsPlaceholder = false;
+        const codeFromText = searchRaw.match(/(?:^|\s)(\d{3}[0-9A-Za-z])(?:\.?[tT])?(?=\s|$)/);
+        if (!rawTicker && !rawName && searchRaw && codeFromText) {
+          rawTicker = `${codeFromText[1].toUpperCase()}.T`;
+          rawName = searchRaw.replace(codeFromText[0], ' ').replace(/\s+/g, ' ').trim();
+        } else if (!rawTicker && !rawName && searchRaw) {
           const normS = normalizeQuery(searchRaw);
           const found = STOCK_DIRECTORY.find(item =>
             normalizeQuery(item.ticker) === normS ||
@@ -4069,13 +4080,14 @@
           currency = dirMatch.currency;
         } else if (!rawTicker) {
           rawTicker = rawName.slice(0, 6).toUpperCase();
-        } else if (/^[0-9]{4}$/.test(rawTicker)) {
-          rawTicker = `${rawTicker}.T`;
+        } else if (/^\d{3}[0-9A-Z]\.?T?$/.test(rawTicker)) {
+          rawTicker = `${rawTicker.slice(0, 4)}.T`;
           currency = 'JPY';
         }
 
         if (!rawName) {
           rawName = dirMatch ? dirMatch.name : `${rawTicker} 銘柄`;
+          nameIsPlaceholder = !dirMatch;
         }
 
         const sectorInput = document.getElementById('newSector').value.trim();
@@ -4103,6 +4115,7 @@
           ticker: rawTicker,
           name: rawName,
           userAdded: true,
+          nameAuto: nameIsPlaceholder,
           registeredAt: Date.now(),
           market: currency === 'JPY' ? '東証プライム' : 'NASDAQ / NYSE',
           currency,
@@ -4131,7 +4144,7 @@
         renderCurrentStock();
         setActiveView(1);
         showToast(`${rawName} (${rawTicker}) を登録しました`);
-        refreshStocks([state.stocks[0]], { manual: false });
+        refreshStocks([state.stocks[0]], { manual: false, notifySymbol: true });
       }
 
       /* ========================================================================
@@ -4498,15 +4511,19 @@
         });
 
         // Delete stock
-        document.getElementById('deleteStockBtn').addEventListener('click', () => {
+        const deleteCurrent = () => {
           if (state.stocks.length === 0) return;
+          const cur = state.stocks[state.currentIndex];
+          if (!window.confirm(`${cur.ticker} ${cur.name} を削除しますか？`)) return;
           const removed = state.stocks.splice(state.currentIndex, 1)[0];
           state.currentIndex = Math.max(0, Math.min(state.currentIndex, state.stocks.length - 1));
           saveState();
           renderCurrentStock();
           if (state.stocks.length === 0) setActiveView(0);
           showToast(`${removed.ticker} を削除しました`);
-        });
+        };
+        document.getElementById('deleteStockBtn').addEventListener('click', deleteCurrent);
+        document.getElementById('deleteStockTopBtn').addEventListener('click', deleteCurrent);
 
         // Backup / Import / Reset
         document.getElementById('copyJsonBtn').addEventListener('click', () => {
