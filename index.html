@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="StockFlip" />
@@ -128,8 +128,8 @@
     .topic-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
     .market-topic { display:block; min-height:76px; padding:12px; border-radius:13px; border:1px solid var(--border-subtle); background:rgba(255,255,255,.025); color:var(--text-primary); text-decoration:none; }
     .market-topic strong { display:block; font-size:12px; margin-bottom:6px; }
-    .market-topic span { display:block; color:var(--text-muted); font-size:10px; line-height:1.5; }
-    .personal-use-note { margin:18px 4px 4px; color:rgba(203,213,225,.45); font-size:9px; line-height:1.65; text-align:center; }
+    .market-topic span { display:block; color:var(--text-muted); font-size: 11px; line-height:1.5; }
+    .personal-use-note { margin:18px 4px 4px; color:rgba(203,213,225,.45); font-size: 11px; line-height:1.65; text-align:center; }
     @media (max-width: 380px) { .topic-grid { grid-template-columns:1fr; } }
 
     /* Ambient trend glow at top */
@@ -214,7 +214,7 @@
     }
 
     .brand-pill {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.04em;
       padding: 2px 6px;
@@ -410,7 +410,7 @@
     }
 
     .drawer-note {
-      font-size: 10px;
+      font-size: 11px;
       color: var(--text-muted);
     }
 
@@ -841,7 +841,7 @@
       bottom: 6px;
       left: 6px;
       pointer-events: none;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text-muted);
       background: rgba(7, 10, 16, 0.85);
@@ -868,7 +868,7 @@
     }
 
     .stat-label {
-      font-size: 10px;
+      font-size: 11px;
       color: var(--text-muted);
     }
 
@@ -1013,7 +1013,7 @@
     }
 
     .topic-tag {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
       padding: 2px 6px;
       border-radius: 6px;
@@ -1190,7 +1190,9 @@
       width: 100%;
       max-width: 520px;
       max-height: 90vh;
+      max-height: 90dvh;
       overflow-y: auto;
+      overscroll-behavior: contain;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
@@ -1491,20 +1493,20 @@
     .market-view-page .index-card { padding:12px; min-width:0; display:flex; flex-direction:column; gap:3px; }
     .market-view-page .index-card .market-panel-head { margin-bottom:4px; gap:6px; }
     .market-view-page .index-card .market-panel-title { font-size:13px; }
-    .market-view-page .index-card .market-muted { font-size:10px; }
+    .market-view-page .index-card .market-muted { font-size: 11px; }
     .idx-value { font-size:clamp(20px,6.2vw,27px); letter-spacing:-.03em; white-space:nowrap; }
     .idx-change { font-size:12px; font-weight:750; min-height:17px; margin:0; color:var(--text-secondary); }
     .idx-actions { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; margin-top:5px; }
     .idx-btn { border:0; background:none; padding:0; font:inherit; font-size:11px; cursor:pointer; }
-    .idx-note { font-size:9px !important; line-height:1.45; margin-top:5px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+    .idx-note { font-size: 11px !important; line-height:1.45; margin-top:5px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
     .nk-manual { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
     .nk-manual input { width:100%; min-width:0; height:34px; padding:0 9px; border-radius:9px; border:1px solid var(--border-subtle); background:rgba(0,0,0,.28); color:var(--text-primary); font:inherit; font-size:16px; }
     .nk-save { height:32px; border:0; border-radius:9px; background:rgba(0,220,130,.18); color:var(--bull); font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
     .market-view-page .topic-grid { grid-template-columns:1fr 1fr; gap:8px; }
     .market-view-page .market-topic { min-height:0; padding:10px; }
     .market-view-page .market-topic strong { font-size:12px; margin-bottom:4px; }
-    .market-view-page .market-topic span { font-size:10px; line-height:1.4; }
-    .market-view-page .topics-panel .market-muted { font-size:10px; }
+    .market-view-page .market-topic span { font-size: 11px; line-height:1.4; }
+    .market-view-page .topics-panel .market-muted { font-size: 11px; }
     @media (max-height: 740px) {
       .market-view-page .market-topic span { display:none; }
       .market-view-page .market-topic { padding:9px 10px; }
@@ -1534,7 +1536,7 @@
     .seg-opt.active { border-color:var(--brand); background:var(--brand-soft); color:var(--brand); }
     .seg-opt .sw { display:inline-flex; gap:3px; }
     .seg-opt .sw i { width:12px; height:12px; border-radius:50%; display:block; }
-    .setting-note { margin:14px 0 0; font-size:10px; line-height:1.6; color:var(--text-muted); }
+    .setting-note { margin:14px 0 0; font-size: 11px; line-height:1.6; color:var(--text-muted); }
 
     .insight-wrap { margin-top:10px; max-width:34em; }
     .insight-box { padding:10px 12px; border:1px solid var(--brand-border); background:var(--brand-soft); border-radius:10px; }
@@ -1543,21 +1545,43 @@
     .insight-box li.hot { color:var(--amber); font-weight:700; }
     .insight-foot { display:flex; justify-content:flex-end; margin-top:8px; padding-top:8px; border-top:1px dashed rgba(148,163,184,.25); }
     .ask-ai-wrap { display:inline-flex; flex-direction:column; align-items:flex-end; gap:2px; }
-    .ask-ai-wrap small { font-size:10px; color:var(--text-muted); line-height:1.3; }
+    .ask-ai-wrap small { font-size: 11px; color:var(--text-muted); line-height:1.3; }
     .ask-ai-btn { display:inline-flex; align-items:center; gap:5px; font:inherit; font-size:12px; color:#7dd3fc; border:1px solid rgba(125,211,252,.45); background:rgba(56,189,248,.08); border-radius:999px; padding:5px 12px; cursor:pointer; }
     .ask-ai-btn:active { background:rgba(56,189,248,.18); }
-    .insight-disclaimer { margin:6px 2px 0; font-size:10px; line-height:1.5; color:var(--text-muted); }
+    .insight-disclaimer { margin:6px 2px 0; font-size: 11px; line-height:1.5; color:var(--text-muted); }
+
+    /* Touch targets: enlarge the tappable area without changing the look */
+    :where(.market-link, .data-link, .ask-ai-btn, .filter-chip, .seg-btn, .ticker-pill, .view-switch,
+           .btn-edit-holding, .btn-delete-stock, .btn-primary-add, .filter-gear, .dot-btn) { position: relative; }
+    .market-link::after { content:''; position:absolute; inset:-14px -6px; }
+    .data-link::after { content:''; position:absolute; inset:-5px -3px; }
+    .ask-ai-btn::after { content:''; position:absolute; inset:-8px -4px; }
+    .filter-chip::after, .btn-delete-stock::after, .btn-edit-holding::after { content:''; position:absolute; inset:-5px -2px; }
+    .seg-btn::after { content:''; position:absolute; inset:-4px -3px; }
+    .ticker-pill::after, .view-switch::after, .btn-primary-add::after, .filter-gear::after { content:''; position:absolute; inset:-3px -2px; }
+    .dot-btn::after { content:''; position:absolute; inset:-18px -8px; }
+    button, a, .seg-btn { touch-action: manipulation; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+    .adv-fields { border:1px solid var(--border-subtle); border-radius:12px; padding:0 12px; }
+    .adv-fields > summary { cursor:pointer; padding:12px 0; font-size:13px; font-weight:700; color:var(--text-secondary); list-style:none; }
+    .adv-fields > summary::-webkit-details-marker { display:none; }
+    .adv-fields > summary::after { content:'＋'; float:right; }
+    .adv-fields[open] > summary::after { content:'－'; }
+    .adv-fields[open] { padding-bottom:12px; display:flex; flex-direction:column; gap:11px; }
     /* Data status (live / manual / sample) */
     .data-status-row { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:8px; }
-    .data-chip { font-size:10px; font-weight:800; line-height:1.4; padding:2px 8px; border-radius:6px; border:1px solid transparent; }
+    .data-chip { font-size: 11px; font-weight:800; line-height:1.4; padding:2px 8px; border-radius:6px; border:1px solid transparent; }
     .data-chip.live { color:var(--brand); background:var(--brand-soft); border-color:var(--brand-border); }
     .data-chip.manual { color:var(--sky); background:var(--sky-soft); border-color:rgba(56,189,248,.35); }
     .data-chip.sim { color:var(--amber); background:var(--amber-soft); border-color:rgba(251,191,36,.35); }
     .data-chip.warn { color:var(--amber); background:var(--amber-soft); border-color:rgba(251,191,36,.35); }
-    .data-link { border:0; background:none; color:#7dd3fc; font:inherit; font-size:11px; padding:4px 2px; cursor:pointer; }
+    .data-link { border:0; background:none; color:#7dd3fc; font:inherit; font-size:12px; padding:9px 7px; margin:-4px -3px; cursor:pointer; }
     .data-link:disabled { opacity:.5; }
-    .data-note { margin-top:4px; font-size:10px; line-height:1.5; color:var(--text-muted); max-width:34em; }
-    .chart-sim-tag { position:absolute; top:6px; left:8px; pointer-events:none; font-size:10px; font-weight:800; padding:2px 8px; border-radius:6px; color:var(--amber); background:rgba(7,10,16,.85); border:1px solid rgba(251,191,36,.35); }
+    .data-note { margin-top:4px; font-size: 11px; line-height:1.5; color:var(--text-muted); max-width:34em; }
+    .chart-sim-tag { position:absolute; top:6px; left:8px; pointer-events:none; font-size: 11px; font-weight:800; padding:2px 8px; border-radius:6px; color:var(--amber); background:rgba(7,10,16,.85); border:1px solid rgba(251,191,36,.35); }
     .stocks-view-page .portfolio-bar,
     .stocks-view-page .ticker-nav-row,
     .stocks-view-page .deck-stage { margin-top: 2px; }
@@ -1754,7 +1778,7 @@
                 <span id="dataStatusChip" class="data-chip sim nowrap">擬似データ</span>
                 <button id="refreshQuoteBtn" type="button" class="data-link nowrap">↻ 更新</button>
                 <button id="manualQuoteBtn" type="button" class="data-link nowrap">手入力</button>
-                <button id="deleteStockTopBtn" type="button" class="data-link nowrap" style="color:#fca5a5">この銘柄を削除</button>
+                <button id="deleteStockTopBtn" type="button" class="data-link nowrap" style="color:#fca5a5">削除</button>
               </div>
               <div id="dataStatusNote" class="data-note"></div>
               <div id="insightBox" class="insight-wrap hidden">
@@ -1783,7 +1807,7 @@
                 </svg>
               </div>
               <div style="min-width: 0;">
-                <div id="trendLabel" class="trend-title nowrap">↗ 上昇傾向 (Uptrend)</div>
+                <div id="trendLabel" class="trend-title nowrap">↗ 上昇傾向</div>
                 <div id="trendSubtext" class="trend-sub">移動平均線を上回り上昇モメンタム継続</div>
               </div>
             </div>
@@ -1988,6 +2012,8 @@
           </div>
         </div>
 
+        <details class="adv-fields">
+          <summary>詳細設定（任意・通常は不要）</summary>
         <div class="form-grid-2">
           <div>
             <label for="newCurrency" class="field-label">通貨・市場</label>
@@ -2005,13 +2031,13 @@
         <div class="form-grid-2">
           <div>
             <label for="newPrice" class="field-label">基準株価（任意）</label>
-            <input id="newPrice" type="number" inputmode="decimal" step="any" min="0.01" class="text-input mono" placeholder="未入力時は自動設定" />
+            <input id="newPrice" type="number" inputmode="decimal" step="any" min="0.01" class="text-input mono" placeholder="実データを自動取得" />
           </div>
           <div>
             <label for="newTrend" class="field-label">トレンド傾向</label>
             <select id="newTrend" class="text-input">
-              <option value="up">↗ 上昇傾向 (Uptrend)</option>
-              <option value="down">↘ 下降傾向 (Downtrend)</option>
+              <option value="up">↗ 上昇傾向</option>
+              <option value="down">↘ 下降傾向</option>
             </select>
           </div>
         </div>
@@ -2020,6 +2046,8 @@
           <label for="newTopic" class="field-label">注目トピック・材料</label>
           <input id="newTopic" type="text" class="text-input" placeholder="例: 新製品発表や決算期待など" />
         </div>
+
+        </details>
 
         <div class="invest-box">
           <label style="display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer;">
@@ -2106,7 +2134,7 @@
             <input id="quoteInputPrev" type="number" inputmode="decimal" step="any" min="0" class="text-input mono" placeholder="0.00" />
           </div>
         </div>
-        <p style="margin:0; font-size:10px; line-height:1.6; color:var(--text-muted);">自動取得できないときの保険です。入力すると、この銘柄のグラフは擬似チャートになります。「更新」で実データの取得に成功すると、実データで置き換わります。</p>
+        <p style="margin:0; font-size: 11px; line-height:1.6; color:var(--text-muted);">自動取得できないときの保険です。入力すると、この銘柄のグラフは擬似チャートになります。「更新」で実データの取得に成功すると、実データで置き換わります。</p>
         <div class="modal-actions">
           <button type="button" class="btn-cancel nowrap" data-close-modal="quoteModal">閉じる</button>
           <button type="submit" class="btn-submit-bull nowrap">保存する</button>
@@ -2155,7 +2183,7 @@
           <button id="applyImportBtn" type="button" class="btn-submit-bull">復元する</button>
         </div>
         <button id="resetDemoBtn" type="button" class="btn-cancel">銘柄未登録のホーム画面に戻す</button>
-        <p style="margin:2px 0 0; color:var(--text-muted); font-size:9px; line-height:1.5;">個人利用向け。第三者への配布・公開・商用利用は想定していません。掲載情報の権利は各提供元に帰属します。</p>
+        <p style="margin:2px 0 0; color:var(--text-muted); font-size: 11px; line-height:1.5;">個人利用向け。第三者への配布・公開・商用利用は想定していません。掲載情報の権利は各提供元に帰属します。</p>
       </div>
     </div>
   </div>
@@ -2685,7 +2713,7 @@
         const holdings = [];
 
         state.stocks.forEach((s, idx) => {
-          if (s.isInvested && Number(s.shares) > 0) {
+          if (s.isInvested && Number(s.shares) > 0 && !isPriceUnknown(s)) {
             const rate = s.currency === 'USD' ? USD_TO_JPY : 1;
             const mkt = s.price * s.shares * rate;
             const cost = (s.avgCost || s.price) * s.shares * rate;
@@ -2857,8 +2885,8 @@
             <button type="button" class="ticker-pill nowrap ${activeCls}" data-jump-idx="${idx}">
               <span class="mono">${s.ticker}</span>
               ${isHeld(s) ? '<span class="inv-dot" title="投資中"></span>' : ''}
-              <span class="mono" style="font-size: 11px; color: ${pct >= 0 ? 'var(--bull)' : 'var(--bear)'};">
-                ${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%
+              <span class="mono" style="font-size: 11px; color: ${isPriceUnknown(s) ? 'var(--text-muted)' : (pct >= 0 ? 'var(--bull)' : 'var(--bear)')};">
+                ${isPriceUnknown(s) ? '—' : (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%'}
               </span>
             </button>
           `;
@@ -2896,8 +2924,15 @@
       /* ========================================================================
          Price & Scrub Readout Update
          ======================================================================== */
+      /* Only real market data is ever drawn or analysed. Sample / manual values are shown as such. */
+      function hasRealQuote(s) { return s && (s.source === 'live' || s.source === 'manual'); }
+      function isPriceUnknown(s) { return !!(s && s.noPrice && !hasRealQuote(s)); }
+      function realSeries(s, tf) {
+        return (s && s.source === 'live' && s.histReal && s.histReal[tf] && s.history && s.history[tf]) || [];
+      }
+
       function updateDisplayedPrice(stock, pointIdx) {
-        const series = (stock.history && stock.history[state.timeframe]) || [];
+        const series = realSeries(stock, state.timeframe);
         const priceEl = document.getElementById('stockPrice');
         const valEl = document.getElementById('stockChangeValue');
         const pctEl = document.getElementById('stockChangePercent');
@@ -2916,6 +2951,13 @@
           scrubEl.classList.add('hidden');
         }
 
+        if (isPriceUnknown(stock)) {
+          priceEl.textContent = '—';
+          valEl.textContent = '価格未取得';
+          pctEl.textContent = '';
+          groupEl.className = 'price-change-group mono nowrap';
+          return;
+        }
         const diff = targetPrice - basePrice;
         const pct = basePrice > 0 ? (diff / basePrice) * 100 : 0;
         const isPos = diff >= 0;
@@ -3290,6 +3332,7 @@
         const now = Date.now();
         stock.histReal = { ...(stock.histReal || {}), '1M': true, '3M': true };
         stock.histAt = { ...(stock.histAt || {}), '1M': now, '3M': now };
+        stock.noPrice = false;
         stock.source = 'live';
         stock.asOfMs = (Number(result.meta.regularMarketTime) * 1000) || last.t;
         stock.fetchedAt = now;
@@ -3406,20 +3449,19 @@
         } else if (stock.source === 'manual') {
           chip.className = 'data-chip manual nowrap';
           chip.textContent = `手入力 ${fmtJst(stock.asOfMs)}`;
-          note.textContent = '手入力の値です。グラフは擬似チャートです。「更新」で実データを取得できます。';
+          note.textContent = '手入力の値です。チャートはありません。「更新」で実データを取得できます。';
         } else {
           chip.className = 'data-chip sim nowrap';
-          chip.textContent = '擬似データ';
+          chip.textContent = isPriceUnknown(stock) ? '価格未取得' : '擬似データ';
           note.textContent = failed
-            ? '実データを取得できませんでした。価格・グラフは参考用の擬似データです。「更新」か「手入力」をお使いください。'
-            : '価格・グラフは参考用の擬似データです。「更新」で実データを取得できます。';
+            ? '実データを取得できませんでした。「更新」か「手入力」をお使いください。'
+            : '実データを取得できていません。「更新」で取得できます。';
         }
-        const real = stock.source === 'live' && stock.histReal && stock.histReal[state.timeframe];
-        if (real) tag.classList.add('hidden');
-        else {
-          tag.classList.remove('hidden');
-          const failedTf = stock.histFail && Date.now() - (stock.histFail[state.timeframe] || 0) < 60000;
-          tag.textContent = stock.source === 'live' ? (failedTf ? '擬似チャート（取得失敗）' : '取得中…') : '擬似チャート';
+        tag.classList.add('hidden');
+        const cv = document.getElementById('stockChartCanvas');
+        if (cv) {
+          cv.setAttribute('role', 'img');
+          cv.setAttribute('aria-label', isPriceUnknown(stock) ? `${stock.name} のチャート。価格は未取得です` : `${stock.name} のチャート。現在値 ${formatMoney(stock.price, stock.currency, false)}、期間 ${state.timeframe}`);
         }
         renderInsight(stock);
       }
@@ -3535,6 +3577,7 @@
           stock.history = generateHistorySeries(price, prev, stock.trend);
           stock.histReal = {};
           stock.histAt = {};
+          stock.noPrice = false;
           stock.source = 'manual';
           stock.asOfMs = Date.now();
           stock.lastFail = 0;
@@ -3631,13 +3674,18 @@
 
         trendBox.className = `trend-card-badge ${isUp ? 'up' : 'down'}`;
         if (isUp) {
-          trendLabel.textContent = '↗ 上昇傾向 (Uptrend)';
+          trendLabel.textContent = '↗ 上昇傾向';
           trendSvg.innerHTML = '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline>';
         } else {
-          trendLabel.textContent = '↘ 下降傾向 (Downtrend)';
+          trendLabel.textContent = '↘ 下降傾向';
           trendSvg.innerHTML = '<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline><polyline points="16 17 22 17 22 11"></polyline>';
         }
         trendSub.textContent = stock.trendNote || (isUp ? '上昇モメンタム継続中' : '調整・下降トレンドに注意');
+        if (stock.source !== 'live') {
+          trendBox.className = 'trend-card-badge';
+          trendLabel.textContent = 'トレンド未判定';
+          trendSub.textContent = '実データを取得すると、直近1か月の動きを表示します';
+        }
 
         updateDisplayedPrice(stock, hoverIndex);
         renderDataStatus(stock);
@@ -3650,18 +3698,28 @@
         document.getElementById('modeCandleBtn').classList.toggle('active', state.chartMode === 'candle');
 
         // Stats strip
-        const series = (stock.history && stock.history[state.timeframe]) || [];
+        const series = realSeries(stock, state.timeframe);
         if (series.length > 0) {
           const highVal = Math.max(...series.map(d => d.high));
           const lowVal = Math.min(...series.map(d => d.low));
           document.getElementById('statHigh').textContent = formatMoney(highVal, stock.currency, false);
           document.getElementById('statLow').textContent = formatMoney(lowVal, stock.currency, false);
+        } else {
+          document.getElementById('statHigh').textContent = '—';
+          document.getElementById('statLow').textContent = '—';
         }
         const rsiEl = document.getElementById('statRsi');
-        const rsiNum = Number(stock.rsi) || 50;
-        rsiEl.textContent = rsiNum.toFixed(1);
-        rsiEl.style.color = rsiNum >= 50 ? 'var(--bull)' : 'var(--bear)';
-        document.getElementById('statVol').textContent = stock.volRatio || '1.0x';
+        const volEl = document.getElementById('statVol');
+        if (stock.source === 'live' && Number.isFinite(Number(stock.rsi))) {
+          const rsiNum = Number(stock.rsi);
+          rsiEl.textContent = rsiNum.toFixed(1);
+          rsiEl.style.color = rsiNum >= 50 ? 'var(--bull)' : 'var(--bear)';
+          volEl.textContent = stock.volRatio || '—';
+        } else {
+          rsiEl.textContent = '—';
+          rsiEl.style.color = '';
+          volEl.textContent = '—';
+        }
 
         // Investment holding block
         const statusPill = document.getElementById('positionStatusPill');
@@ -3674,16 +3732,17 @@
           invGrid.classList.remove('hidden');
           watchBox.classList.add('hidden');
 
+          const unknownPx = isPriceUnknown(stock);
           const mktVal = stock.price * stock.shares;
           const costTotal = (stock.avgCost || stock.price) * stock.shares;
           const pnl = mktVal - costTotal;
           const pnlPct = costTotal > 0 ? (pnl / costTotal) * 100 : 0;
           const pnlUp = pnl >= 0;
 
-          document.getElementById('posMarketValue').textContent = formatMoney(mktVal, stock.currency, false);
+          document.getElementById('posMarketValue').textContent = unknownPx ? '—' : formatMoney(mktVal, stock.currency, false);
           const pnlMetric = document.getElementById('posUnrealizedPnl');
-          pnlMetric.textContent = `${formatMoney(pnl, stock.currency, true)} (${pnlUp ? '+' : ''}${pnlPct.toFixed(1)}%)`;
-          pnlMetric.style.color = pnlUp ? 'var(--bull)' : 'var(--bear)';
+          pnlMetric.textContent = unknownPx ? '—' : `${formatMoney(pnl, stock.currency, true)} (${pnlUp ? '+' : ''}${pnlPct.toFixed(1)}%)`;
+          pnlMetric.style.color = unknownPx ? '' : (pnlUp ? 'var(--bull)' : 'var(--bear)');
           document.getElementById('posShares').textContent = `${stock.shares} 株`;
           document.getElementById('posAvgCost').textContent = formatMoney(stock.avgCost || stock.price, stock.currency, false);
         } else {
@@ -3743,8 +3802,21 @@
         ctx.clearRect(0, 0, width, height);
 
         const stock = state.stocks[state.currentIndex];
-        const series = (stock.history && stock.history[state.timeframe]) || [];
-        if (series.length < 2) return;
+        const series = realSeries(stock, state.timeframe);
+        if (series.length < 2) {
+          const failedTf = stock.histFail && Date.now() - (stock.histFail[state.timeframe] || 0) < 60000;
+          let lines;
+          if (stock.source === 'live') lines = failedTf ? ['このデータは取得できませんでした', '時間をおいて期間を切り替えてください'] : ['取得中…'];
+          else if (stock.source === 'manual') lines = ['手入力の値のため、', 'チャートはありません'];
+          else lines = ['実データを取得できていません', '「更新」を押してください'];
+          canvas.dataset.empty = '1';
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.9)';
+          ctx.font = '13px system-ui, -apple-system, "Hiragino Sans", sans-serif';
+          ctx.textAlign = 'center';
+          lines.forEach((t, i) => ctx.fillText(t, width / 2, height / 2 + (i - (lines.length - 1) / 2) * 20));
+          return;
+        }
+        canvas.dataset.empty = '';
 
         const isUp = stock.trend === 'up';
         const dir = dirRgb();
@@ -3961,7 +4033,11 @@
 
       function openModal(id) {
         const el = document.getElementById(id);
-        if (el) el.classList.remove('hidden');
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.scrollTop = 0;
+        const panel = el.querySelector('.modal-panel');
+        if (panel) panel.scrollTop = 0;
       }
 
       function closeModal(id) {
@@ -3985,7 +4061,7 @@
         document.getElementById('newName').value = item.name;
         document.getElementById('newCurrency').value = item.currency;
         document.getElementById('newSector').value = item.sector;
-        document.getElementById('newPrice').value = item.price;
+        document.getElementById('newPrice').value = item.price > 0 ? item.price : '';
         document.getElementById('newTrend').value = item.trend;
         document.getElementById('newTopic').value = item.topic;
         document.getElementById('stockDirectorySearch').value = `${item.ticker} ${item.name}`;
@@ -4116,6 +4192,7 @@
           name: rawName,
           userAdded: true,
           nameAuto: nameIsPlaceholder,
+          noPrice: !((!isNaN(parsedPrice) && parsedPrice > 0) || (dirMatch && dirMatch.price > 0)),
           registeredAt: Date.now(),
           market: currency === 'JPY' ? '東証プライム' : 'NASDAQ / NYSE',
           currency,
@@ -4408,7 +4485,7 @@
           const plotW = Math.max(1, rect.width - 62);
           const ratio = Math.max(0, Math.min(1, (clientX - rect.left - 6) / plotW));
           const stock = state.stocks[state.currentIndex];
-          const series = (stock.history && stock.history[state.timeframe]) || [];
+          const series = realSeries(stock, state.timeframe);
           if (series.length > 0) {
             const idx = Math.round(ratio * (series.length - 1));
             if (hoverIndex !== idx) {
