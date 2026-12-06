@@ -1616,6 +1616,50 @@
     .stocks-view-page .portfolio-bar,
     .stocks-view-page .ticker-nav-row,
     .stocks-view-page .deck-stage { margin-top: 2px; }
+
+    /* ===== v1.3.0 コンパクトな上部（ヘッダーと切替を1行に、帯・各行を薄く） ===== */
+    .sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    .top-header { position:relative; justify-content:flex-start; gap:8px; }
+    .top-header .brand-logo { width:38px; height:38px; border-radius:12px; }
+    .top-header .brand-logo svg { width:20px; height:20px; }
+    .top-header .view-switch-wrap { position:static; flex:1 1 auto; min-width:0; }
+    .top-header .view-switcher { padding:3px; gap:4px; border-radius:12px; }
+    .top-header .view-switch { min-height:34px; padding:0 6px; font-size:13px; white-space:nowrap; border-radius:9px; }
+    .top-header .header-actions { gap:6px; }
+    .top-header .btn-primary-add { width:40px; min-width:40px; min-height:40px; padding:0; justify-content:center; border-radius:12px; }
+    .top-header .btn-primary-add svg { width:18px; height:18px; }
+    .top-header .btn-icon-ghost { min-width:40px; min-height:40px; border-radius:12px; }
+    .portfolio-bar-trigger { min-height:36px; padding:3px 12px; }
+    .filter-row { gap:6px; }
+    .filter-seg { padding:2px; }
+    .filter-chip { min-height:32px; }
+    .filter-row .page-counter-badge { min-height:32px; padding:0 8px; font-size:12px; }
+    .filter-gear { min-width:36px; min-height:36px; }
+    .ticker-nav-row { gap:0; }
+    .ticker-strip { padding:1px 0; }
+    .ticker-pill { min-height:32px; padding:3px 11px; }
+    .ticker-pill.mv-up { background:rgba(var(--up-rgb), .20); border-color:rgba(var(--up-rgb), .60); color:var(--text-primary); }
+    .ticker-pill.mv-dn { background:rgba(var(--down-rgb), .22); border-color:rgba(var(--down-rgb), .65); color:var(--text-primary); }
+    .ticker-strip.is-marquee { overflow:hidden; }
+    .ticker-strip.is-marquee > .ticker-pill { animation: tickerFlow var(--mq-dur, 30s) linear infinite; animation-delay: var(--mq-delay, 0s); transition:none; }
+    .ticker-strip.is-marquee.mq-paused > .ticker-pill,
+    html.view-market .ticker-strip.is-marquee > .ticker-pill { animation-play-state: paused; }
+    @keyframes tickerFlow { from { transform: translateX(0); } to { transform: translateX(var(--mq-shift, -100px)); } }
+    @media (prefers-reduced-motion: reduce) { .ticker-strip.is-marquee > .ticker-pill { animation:none !important; } }
+    .price-and-trend-row { gap:6px; }
+    .trend-card-badge { padding:4px 10px; border-radius:12px; gap:8px; }
+    .trend-icon-box { width:22px; height:22px; border-radius:8px; }
+    .trend-icon-box svg { width:14px; height:14px; }
+    .trend-title { font-size:12px; }
+    @media (max-width: 639px) { .trend-sub { display:none; } }
+    .data-note:not(.err) { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+    .chart-controls-bar { flex-wrap:nowrap; }
+    @media (max-width: 520px) {
+      .chart-controls-bar .seg-btn { padding:0 8px; }
+      #modeLineBtn span, #modeCandleBtn span { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+      #modeLineBtn, #modeCandleBtn { min-width:38px; justify-content:center; }
+    }
+    .chart-panel .insight-wrap { margin-top:10px; }
   </style>
 <!-- Review note: page positioning uses track-relative percentages; iPhone Safari still requires device verification. -->
 </head>
@@ -1628,7 +1672,6 @@
   <div class="app-container">
     <!-- 1. Top Header -->
     <header class="top-header">
-      <div class="brand-group">
         <div class="brand-logo" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
@@ -1636,22 +1679,21 @@
             <polyline points="2 12 12 17 22 12"></polyline>
           </svg>
         </div>
-        <div style="min-width: 0;">
-          <div class="brand-title-row">
-            <h1 class="brand-title nowrap">StockFlip</h1>
-            <span class="brand-pill nowrap">MARKET WATCH</span>
-          </div>
-          <p class="brand-sub nowrap">為替と日本株市場の動きをチェック</p>
-        </div>
-      </div>
-
+        <h1 class="sr-only">StockFlip</h1>
+    <div class="view-switch-wrap">
+    <nav class="view-switcher" aria-label="表示ページ">
+      <button type="button" class="view-switch active" data-view="0" aria-pressed="true">マーケット</button>
+      <button type="button" class="view-switch" id="stockMenuBtn" data-view="1" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-controls="stockMenu">登録銘柄 <span id="registeredStockCount">0</span><span class="menu-chev" aria-hidden="true">▾</span></button>
+    </nav>
+    <div id="stockMenu" class="stock-menu hidden" role="menu" aria-label="銘柄を選ぶ"></div>
+    </div>
       <div class="header-actions">
-        <button id="openAddStockBtn" type="button" class="btn-primary-add nowrap">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+        <button id="openAddStockBtn" type="button" class="btn-primary-add nowrap" title="銘柄登録">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
-          <span>銘柄登録</span>
+          <span class="sr-only">銘柄登録</span>
         </button>
 
         <button id="openBackupBtn" type="button" class="btn-icon-ghost" aria-label="データ管理" title="データバックアップ・復元">
@@ -1664,13 +1706,6 @@
       </div>
     </header>
 
-    <div class="view-switch-wrap">
-    <nav class="view-switcher" aria-label="表示ページ">
-      <button type="button" class="view-switch active" data-view="0" aria-pressed="true">マーケット</button>
-      <button type="button" class="view-switch" id="stockMenuBtn" data-view="1" aria-pressed="false" aria-haspopup="true" aria-expanded="false" aria-controls="stockMenu">登録銘柄 <span id="registeredStockCount">0</span><span class="menu-chev" aria-hidden="true">▾</span></button>
-    </nav>
-    <div id="stockMenu" class="stock-menu hidden" role="menu" aria-label="銘柄を選ぶ"></div>
-    </div>
     <div class="horizontal-viewport" id="horizontalViewport">
       <div class="horizontal-track" id="horizontalTrack">
         <section class="horizontal-page market-view-page" aria-label="マーケットページ">
@@ -1763,6 +1798,7 @@
         <button type="button" class="filter-chip" data-filter="held">保有 <b id="cntHeld">0</b></button>
         <button type="button" class="filter-chip" data-filter="watch">ウォッチ <b id="cntWatch">0</b></button>
       </div>
+      <div id="pageIndicatorText" class="page-counter-badge mono nowrap" aria-label="表示中の銘柄の位置">1 / 5</div>
       <button id="openSettingsBtn" type="button" class="btn-icon-ghost filter-gear" aria-label="表示設定" title="表示設定（色・文字サイズ）">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line>
@@ -1773,7 +1809,6 @@
 
     <nav id="tickerNavigation" class="ticker-nav-row hidden" aria-label="登録銘柄クイック選択">
       <div id="tickerTabBar" class="ticker-strip"></div>
-      <div id="pageIndicatorText" class="page-counter-badge mono nowrap">1 / 5</div>
     </nav>
 
     <!-- 4. Stacked Page Deck & Active Stock Card -->
@@ -1815,21 +1850,6 @@
                 <button id="deleteStockTopBtn" type="button" class="data-link nowrap" style="color:#fca5a5">削除</button>
               </div>
               <div id="dataStatusNote" class="data-note"></div>
-              <div id="insightBox" class="insight-wrap hidden">
-                <div class="insight-box">
-                  <ul id="insightList"></ul>
-                  <div class="insight-foot">
-                    <span class="ask-ai-wrap">
-                      <button id="askAiBtn" type="button" class="ask-ai-btn nowrap">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg>
-                        AIに聞く
-                      </button>
-                      <small>コピーして、AIアプリに貼り付け</small>
-                    </span>
-                  </div>
-                </div>
-                <p class="insight-disclaimer">※ データの機械的な要約です。売買の判断ではありません。</p>
-              </div>
             </div>
 
             <!-- Trend Direction Badge -->
@@ -1885,6 +1905,23 @@
               <span class="scrub-hint-tag nowrap">指でなぞって価格・時点を確認</span>
               <span id="chartSimTag" class="chart-sim-tag nowrap hidden">擬似チャート</span>
             </div>
+
+            <div id="insightBox" class="insight-wrap hidden">
+              <div class="insight-box">
+                <ul id="insightList"></ul>
+                <div class="insight-foot">
+                  <span class="ask-ai-wrap">
+                    <button id="askAiBtn" type="button" class="ask-ai-btn nowrap">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg>
+                      AIに聞く
+                    </button>
+                    <small>コピーして、AIアプリに貼り付け</small>
+                  </span>
+                </div>
+              </div>
+              <p class="insight-disclaimer">※ データの機械的な要約です。売買の判断ではありません。</p>
+            </div>
+
 
             <div class="stats-strip">
               <div class="stat-cell">
@@ -2199,11 +2236,19 @@
         </div>
       </div>
       <div class="setting-group">
+        <div class="setting-label">銘柄の帯（上の並び）</div>
+        <div class="seg-options row" data-setting="marquee">
+          <button type="button" class="seg-opt" data-value="on">流す</button>
+          <button type="button" class="seg-opt" data-value="off">止める</button>
+        </div>
+        <p class="setting-note" style="margin-top:6px;">銘柄が画面に収まらないときだけ、ゆっくり流れます。触ると止まります。端末の「視差効果を減らす」がオンのときは、いつも止まります。</p>
+      </div>
+      <div class="setting-group">
         <div class="setting-label">自前の中継URL（上級者向け・任意）</div>
         <input id="proxyUrlInput" type="url" inputmode="url" autocapitalize="off" class="text-input mono" placeholder="https://xxxx.workers.dev" />
         <p class="setting-note" style="margin-top:6px;">株価が取得できないときの対策です。自分で用意した中継サーバーを入れると、最優先で使います。空欄なら公開の中継サービスを使います。</p>
       </div>
-      <p class="setting-note" id="appVersionNote" style="margin-top:10px;">StockFlip v1.2.0（2026-12-06）</p>
+      <p class="setting-note" id="appVersionNote" style="margin-top:10px;">StockFlip v1.3.0（2026-12-07）</p>
       <p class="setting-note">変更はすぐ反映され、この端末に保存されます。文字サイズは銘柄の詳細とマーケット画面に反映され、グラフ内の文字は変わりません。特大ではマーケット画面が縦に長くなる場合があります。</p>
     </div>
   </div>
@@ -2662,7 +2707,7 @@
         timeframe: '1M',
         chartMode: 'line',
         filter: 'all',                                  // 'all' | 'held' | 'watch'
-        settings: { up: 'green', fs: 'md', proxy: '' }  // up/down colors, text size, optional own relay URL
+        settings: { up: 'green', fs: 'md', proxy: '', marquee: 'on' }  // up/down colors, text size, optional own relay URL, ticker flow
       };
 
       let hoverIndex = null;
@@ -2703,7 +2748,8 @@
                 settings: {
                   up: parsed.settings && parsed.settings.up === 'red' ? 'red' : 'green',
                   fs: parsed.settings && ['md', 'lg', 'xl'].includes(parsed.settings.fs) ? parsed.settings.fs : 'md',
-                  proxy: parsed.settings && typeof parsed.settings.proxy === 'string' && /^https:\/\//.test(parsed.settings.proxy) ? parsed.settings.proxy : ''
+                  proxy: parsed.settings && typeof parsed.settings.proxy === 'string' && /^https:\/\//.test(parsed.settings.proxy) ? parsed.settings.proxy : '',
+                  marquee: parsed.settings && parsed.settings.marquee === 'off' ? 'off' : 'on'
                 }
               };
               saveState();
@@ -2918,8 +2964,49 @@
         });
       }
 
+      const BIG_MOVE_PCT = 3;          // 前日比がこの％以上の銘柄は、帯で色を濃くして目立たせる
+      const MARQUEE_PX_PER_SEC = 28;   // 流れる速さ（ゆっくり）
+      function marqueePhase(tabBar) {
+        // 作り直しても流れの位置が飛ばないよう、いまの位置（0〜1）を読み取る
+        try {
+          if (!tabBar.classList.contains('is-marquee') || !tabBar.firstElementChild) return 0;
+          const period = -parseFloat(tabBar.style.getPropertyValue('--mq-shift'));
+          if (!(period > 0)) return 0;
+          const m = new DOMMatrixReadOnly(getComputedStyle(tabBar.firstElementChild).transform);
+          const ph = (-m.m41 / period) % 1;
+          return Number.isFinite(ph) && ph >= 0 ? ph : 0;
+        } catch (_) { return 0; }
+      }
+      function setupTickerMarquee(tabBar, phase) {
+        tabBar.querySelectorAll('.mq-clone').forEach(n => n.remove());
+        tabBar.classList.remove('is-marquee');
+        ['--mq-shift', '--mq-dur', '--mq-delay'].forEach(k => tabBar.style.removeProperty(k));
+        const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (state.settings.marquee !== 'on' || reduce) return;
+        const items = Array.from(tabBar.children);
+        if (items.length < 2 || !tabBar.clientWidth) return;
+        const gap = parseFloat(getComputedStyle(tabBar).columnGap) || 8;
+        const first = items[0], last = items[items.length - 1];
+        const period = (last.offsetLeft + last.offsetWidth - first.offsetLeft) + gap;
+        if (period <= tabBar.clientWidth + 2) return;           // 収まるときは流さない
+        items.forEach(n => {
+          const c = n.cloneNode(true);
+          c.classList.add('mq-clone');
+          c.setAttribute('aria-hidden', 'true');
+          c.tabIndex = -1;
+          tabBar.appendChild(c);
+        });
+        const dur = period / MARQUEE_PX_PER_SEC;
+        tabBar.style.setProperty('--mq-shift', `${-period}px`);
+        tabBar.style.setProperty('--mq-dur', `${dur.toFixed(2)}s`);
+        tabBar.style.setProperty('--mq-delay', `${(-(phase || 0) * dur).toFixed(2)}s`);
+        tabBar.scrollLeft = 0;
+        tabBar.classList.add('is-marquee');
+      }
+
       function renderNavigationDeck() {
         const tabBar = document.getElementById('tickerTabBar');
+        const prevPhase = marqueePhase(tabBar);
         const dotsEl = document.getElementById('pageDotsContainer');
         const vis = getVisibleIndices();
         const pos = vis.indexOf(state.currentIndex);
@@ -2931,8 +3018,9 @@
           const pct = s.prevClose > 0 ? ((s.price - s.prevClose) / s.prevClose) * 100 : 0;
           const isUp = s.trend === 'up';
           const activeCls = active ? (isUp ? 'active-up' : 'active-down') : '';
+          const bigCls = !isPriceUnknown(s) && Math.abs(pct) >= BIG_MOVE_PCT ? (pct >= 0 ? ' mv-up' : ' mv-dn') : '';
           return `
-            <button type="button" class="ticker-pill nowrap ${activeCls}" data-jump-idx="${idx}">
+            <button type="button" class="ticker-pill nowrap ${activeCls}${bigCls}" data-jump-idx="${idx}">
               <span class="mono">${s.ticker}</span>
               ${isHeld(s) ? '<span class="inv-dot" title="投資中"></span>' : ''}
               <span class="mono" style="font-size: 11px; color: ${isPriceUnknown(s) ? 'var(--text-muted)' : (pct >= 0 ? 'var(--bull)' : 'var(--bear)')};">
@@ -2945,7 +3033,8 @@
         // Scroll only the ticker strip itself. scrollIntoView() also scrolls the
         // overflow:hidden page viewport (the strip lives on the off-screen 2nd page),
         // which shifted the whole layout sideways at startup.
-        const activePill = tabBar.children[pos];
+        setupTickerMarquee(tabBar, prevPhase);
+        const activePill = tabBar.classList.contains('is-marquee') ? null : tabBar.children[pos];
         if (activePill) {
           const barRect = tabBar.getBoundingClientRect();
           const pillRect = activePill.getBoundingClientRect();
@@ -3531,7 +3620,7 @@
           chip.textContent = `実データ ${fmtJst(stock.asOfMs)}`;
           note.textContent = failed
             ? '最新の更新に失敗したため、前回取得した値を表示しています。Yahoo Finance の参考値（遅延あり）です。'
-            : 'Yahoo Finance の参考値（遅延あり）です。リアルタイムではありません。';
+            : '参考値・遅延あり（Yahoo Finance）。リアルタイムではありません';
         } else if (stock.source === 'manual') {
           chip.className = 'data-chip manual nowrap';
           chip.textContent = `手入力 ${fmtJst(stock.asOfMs)}`;
@@ -3543,6 +3632,7 @@
             ? `実データを取得できませんでした。「更新」か「手入力」をお使いください。${stock.lastErr ? '（' + stock.lastErr + '）' : ''}`
             : '実データを取得できていません。「更新」で取得できます。';
         }
+        note.classList.toggle('err', !!failed);
         tag.classList.add('hidden');
         const cv = document.getElementById('stockChartCanvas');
         if (cv) {
@@ -3689,6 +3779,7 @@
       let activeView = 0;
       function syncViewButtons(view) {
         activeView = view === 1 ? 1 : 0;
+        document.documentElement.classList.toggle('view-market', activeView === 0);
         if (typeof closeStockMenu === 'function') closeStockMenu();
         document.querySelectorAll('.view-switch').forEach(button => {
           const active = Number(button.dataset.view) === activeView;
@@ -4436,6 +4527,25 @@
       }
 
       function bindEvents() {
+        // 帯：触っている間と、離したあと少しの間は止める
+        const strip = document.getElementById('tickerTabBar');
+        if (strip) {
+          let mqTimer = 0;
+          const pauseMq = () => { clearTimeout(mqTimer); strip.classList.add('mq-paused'); };
+          const resumeMq = ms => { clearTimeout(mqTimer); mqTimer = setTimeout(() => strip.classList.remove('mq-paused'), ms); };
+          strip.addEventListener('pointerdown', pauseMq);
+          strip.addEventListener('pointerup', () => resumeMq(2200));
+          strip.addEventListener('pointercancel', () => resumeMq(2200));
+          strip.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pauseMq(); });
+          strip.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') resumeMq(300); });
+          strip.addEventListener('focusin', pauseMq);
+          strip.addEventListener('focusout', () => resumeMq(1500));
+          let rzTimer = 0;
+          window.addEventListener('resize', () => {
+            clearTimeout(rzTimer);
+            rzTimer = setTimeout(() => setupTickerMarquee(strip, marqueePhase(strip)), 250);
+          });
+        }
         const stockMenuEl = document.getElementById('stockMenu');
         if (stockMenuEl) {
           stockMenuEl.addEventListener('pointerdown', e => {
