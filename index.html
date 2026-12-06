@@ -2164,6 +2164,11 @@
           <button type="button" class="seg-opt" data-value="xl">特大</button>
         </div>
       </div>
+      <div class="setting-group">
+        <div class="setting-label">自前の中継URL（上級者向け・任意）</div>
+        <input id="proxyUrlInput" type="url" inputmode="url" autocapitalize="off" class="text-input mono" placeholder="https://xxxx.workers.dev" />
+        <p class="setting-note" style="margin-top:6px;">株価が取得できないときの対策です。自分で用意した中継サーバーを入れると、最優先で使います。空欄なら公開の中継サービスを使います。</p>
+      </div>
       <p class="setting-note">変更はすぐ反映され、この端末に保存されます。文字サイズは銘柄の詳細とマーケット画面に反映され、グラフ内の文字は変わりません。特大ではマーケット画面が縦に長くなる場合があります。</p>
     </div>
   </div>
@@ -2622,7 +2627,7 @@
         timeframe: '1M',
         chartMode: 'line',
         filter: 'all',                                  // 'all' | 'held' | 'watch'
-        settings: { up: 'green', fs: 'md' }             // up/down colors, text size
+        settings: { up: 'green', fs: 'md', proxy: '' }  // up/down colors, text size, optional own relay URL
       };
 
       let hoverIndex = null;
@@ -2662,7 +2667,8 @@
                 filter: ['all', 'held', 'watch'].includes(parsed.filter) ? parsed.filter : 'all',
                 settings: {
                   up: parsed.settings && parsed.settings.up === 'red' ? 'red' : 'green',
-                  fs: parsed.settings && ['md', 'lg', 'xl'].includes(parsed.settings.fs) ? parsed.settings.fs : 'md'
+                  fs: parsed.settings && ['md', 'lg', 'xl'].includes(parsed.settings.fs) ? parsed.settings.fs : 'md',
+                  proxy: parsed.settings && typeof parsed.settings.proxy === 'string' && /^https:\/\//.test(parsed.settings.proxy) ? parsed.settings.proxy : ''
                 }
               };
               saveState();
@@ -2838,6 +2844,8 @@
         const root = document.documentElement;
         root.setAttribute('data-up', state.settings.up === 'red' ? 'red' : 'green');
         root.setAttribute('data-fs', state.settings.fs);
+        const pin = document.getElementById('proxyUrlInput');
+        if (pin && document.activeElement !== pin) pin.value = state.settings.proxy || '';
         document.querySelectorAll('#settingsModal .seg-options').forEach(group => {
           const key = group.getAttribute('data-setting');
           group.querySelectorAll('.seg-opt').forEach(btn => {
@@ -2855,6 +2863,13 @@
         document.getElementById('openSettingsFromBackupBtn').addEventListener('click', () => {
           closeModal('backupModal');
           openModal('settingsModal');
+        });
+        document.getElementById('proxyUrlInput').addEventListener('change', e => {
+          const v = e.target.value.trim().replace(/\/+$/, '');
+          if (v && !/^https:\/\/[^\s]+$/.test(v)) { showToast('https:// で始まるURLを入れてください'); e.target.value = state.settings.proxy || ''; return; }
+          state.settings.proxy = v;
+          saveState();
+          showToast(v ? '中継URLを保存しました。「更新」で試してください' : '中継URLを削除しました');
         });
         document.getElementById('settingsModal').addEventListener('click', e => {
           const opt = e.target.closest('.seg-opt');
@@ -3140,27 +3155,18 @@
         // The data source is the same whether the market is open or closed (a closed
         // market simply returns the latest close). Some browsers block direct access
         // to it, so fall back to a public relay as the last resort.
-        const attempts = [
-          NK_URL,
-          NK_URL2,
-          'https://api.allorigins.win/raw?url=' + encodeURIComponent(NK_URL),
-          'https://corsproxy.io/?' + encodeURIComponent(NK_URL)
-        ];
         let lastError = null;
         let rec = null;
-        for (const url of attempts) {
-          try {
-            rec = parseNikkeiResponse(await fetchJsonWithTimeout(url, 6000));
-            break;
-          } catch (error) { lastError = error; }
-        }
+        try {
+          rec = parseNikkeiResponse(await fetchYahooJson(NK_URL, d => { parseNikkeiResponse(d); return d; }));
+        } catch (error) { lastError = error; }
         if (rec) {
           try { localStorage.setItem(NK_CACHE_KEY, JSON.stringify(rec)); } catch (error) {}
           renderNikkei(rec);
         } else {
           const hasCached = showCachedNikkei();
           const noteEl = document.getElementById('nkNote');
-          const reason = describeNikkeiError(lastError);
+          const reason = (lastError && lastError.detail) || describeNikkeiError(lastError);
           noteEl.textContent = hasCached
             ? `最新値を取得できませんでした（${reason}）。保存済みの前回値を表示中。「手入力」で更新できます。`
             : `自動取得できませんでした（${reason}）。表示は12/4大引けの値です。「手入力」で更新できます。`;
@@ -3208,12 +3214,27 @@
          Live quotes (Yahoo Finance chart endpoint, unofficial, delayed, personal use)
          Order of trust: live data -> last live data (kept on failure) -> manual -> sample
          ======================================================================== */
-      const YF_ROUTES = [
-        path => `https://query1.finance.yahoo.com${path}`,
-        path => `https://query2.finance.yahoo.com${path}`,
-        path => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(`https://query1.finance.yahoo.com${path}`),
-        path => 'https://corsproxy.io/?' + encodeURIComponent(`https://query1.finance.yahoo.com${path}`)
+      // Public CORS relays. Free relays come and go, so all of them are tried at the same time
+      // and the first valid answer wins. An own relay URL (settings) is tried first.
+      const RELAYS = [
+        ['中継A', u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u)],
+        ['中継B', u => 'https://corsproxy.io/?' + encodeURIComponent(u)],
+        ['中継C', u => 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u)],
+        ['中継D', u => 'https://proxy.cors.dev/' + u],
+        ['中継E', u => 'https://thingproxy.freeboard.io/fetch/' + u]
       ];
+      function promiseAny(list) {
+        if (typeof Promise.any === 'function') return Promise.any(list);
+        return new Promise((resolve, reject) => {
+          const errors = []; let n = list.length;
+          list.forEach((p, i) => p.then(resolve, e => { errors[i] = e; if (--n === 0) { const agg = new Error('all failed'); agg.errors = errors; reject(agg); } }));
+        });
+      }
+      function customProxyUrl(full) {
+        const base = ((state.settings && state.settings.proxy) || '').trim();
+        if (!/^https:\/\//.test(base)) return '';
+        return base + (base.includes('?') ? '&' : '?') + 'url=' + encodeURIComponent(full);
+      }
       const TF_FETCH = { '1D': ['1d', '5m'], '1W': ['5d', '30m'], '1Y': ['1y', '1wk'] };
       const STALE_MS = 5 * 60 * 1000;
       let yfRoutePref = 0;
@@ -3223,30 +3244,41 @@
 
       function symbolError() { const e = new Error('symbol'); e.code = 'symbol'; return e; }
 
-      async function fetchYahooChart(symbol, range, interval) {
-        const path = `/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${interval}&range=${range}`;
-        const order = YF_ROUTES.map((_, i) => i).sort((a, b) => (a === yfRoutePref ? -1 : b === yfRoutePref ? 1 : a - b));
-        let lastErr = null;
+      async function fetchYahooJson(fullUrl, validate) {
         const details = [];
-        for (const i of order) {
-          try {
-            const data = await fetchJsonWithTimeout(YF_ROUTES[i](path), 6000);
-            if (data && data.chart && data.chart.error) throw symbolError();
-            const result = data && data.chart && data.chart.result && data.chart.result[0];
-            if (!result || !result.meta) throw new Error('invalid-response');
-            yfRoutePref = i;
-            return result;
-          } catch (error) {
-            if (error.code === 'symbol' || (i < 2 && error.message === 'http-404')) throw symbolError();
-            lastErr = error;
-            details.push(`${['直接1', '直接2', '中継A', '中継B'][i]}:${describeNikkeiError(error)}`);
+        const attempt = async (label, url, ms) => {
+          try { return validate(await fetchJsonWithTimeout(url, ms)); }
+          catch (error) {
+            if (error.message === 'http-404') error.code = 'symbol';
+            details.push(`${label}:${error.code === 'symbol' ? '銘柄が見つかりません' : describeNikkeiError(error)}`);
+            throw error;
           }
+        };
+        const own = customProxyUrl(fullUrl);
+        if (own) {
+          try { return await attempt('自前中継', own, 8000); }
+          catch (error) { if (error.code === 'symbol') throw symbolError(); }
         }
-        const e = new Error('network');
-        e.code = 'network';
-        e.cause = lastErr;
-        e.detail = details.join(' / ');
-        throw e;
+        const routes = [['直接', fullUrl], ...RELAYS.map(([label, make]) => [label, make(fullUrl)])];
+        try {
+          return await promiseAny(routes.map(([label, url]) => attempt(label, url, 7000)));
+        } catch (agg) {
+          if ((agg.errors || []).some(x => x && x.code === 'symbol')) throw symbolError();
+          const e = new Error('network');
+          e.code = 'network';
+          e.detail = details.join(' / ');
+          throw e;
+        }
+      }
+
+      async function fetchYahooChart(symbol, range, interval) {
+        const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${interval}&range=${range}`;
+        return fetchYahooJson(url, data => {
+          if (data && data.chart && data.chart.error) throw symbolError();
+          const result = data && data.chart && data.chart.result && data.chart.result[0];
+          if (!result || !result.meta) throw new Error('invalid-response');
+          return result;
+        });
       }
 
       function parseBars(result) {
