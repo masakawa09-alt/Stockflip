@@ -3227,6 +3227,7 @@
         const path = `/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${interval}&range=${range}`;
         const order = YF_ROUTES.map((_, i) => i).sort((a, b) => (a === yfRoutePref ? -1 : b === yfRoutePref ? 1 : a - b));
         let lastErr = null;
+        const details = [];
         for (const i of order) {
           try {
             const data = await fetchJsonWithTimeout(YF_ROUTES[i](path), 6000);
@@ -3238,11 +3239,13 @@
           } catch (error) {
             if (error.code === 'symbol' || (i < 2 && error.message === 'http-404')) throw symbolError();
             lastErr = error;
+            details.push(`${['直接1', '直接2', '中継A', '中継B'][i]}:${describeNikkeiError(error)}`);
           }
         }
         const e = new Error('network');
         e.code = 'network';
         e.cause = lastErr;
+        e.detail = details.join(' / ');
         throw e;
       }
 
@@ -3337,6 +3340,7 @@
         stock.asOfMs = (Number(result.meta.regularMarketTime) * 1000) || last.t;
         stock.fetchedAt = now;
         stock.lastFail = 0;
+        stock.lastErr = '';
       }
 
       // Intraday / weekly / yearly series are fetched when that period is shown.
@@ -3379,6 +3383,20 @@
         btn.textContent = on ? '更新中…' : '↻ 更新';
       }
 
+      async function refreshQuoteWithRetry(stock) {
+        const waits = [0, 800, 2000];
+        let lastError = null;
+        for (const w of waits) {
+          if (w) await new Promise(r => setTimeout(r, w));
+          try { return await refreshQuote(stock); }
+          catch (error) {
+            if (error.code === 'symbol') throw error;
+            lastError = error;
+          }
+        }
+        throw lastError;
+      }
+
       async function refreshStocks(list, opts = {}) {
         const targets = (list || []).filter(s => s && state.stocks.includes(s));
         if (!targets.length) return null;
@@ -3392,22 +3410,23 @@
           while (queue.length && !abort) {
             const stock = queue.shift();
             try {
-              await refreshQuote(stock);
+              await refreshQuoteWithRetry(stock);
               summary.ok++;
             } catch (error) {
               stock.lastFail = Date.now();
+              stock.lastErr = error.code === 'symbol' ? '' : (error.detail || '');
               if (error.code === 'symbol') {
                 summary.symbol++;
                 if (opts.notifySymbol) showToast(`${stock.ticker} は取得元に見つかりません。コードを確認してください`);
               }
               else {
                 summary.network++;
-                if (summary.ok === 0 && !opts.manual) abort = true;   // network is down: do not hammer every stock
+                if (summary.ok === 0 && summary.network >= 3 && !opts.manual) abort = true;   // network is down: do not hammer every stock
               }
             }
           }
         };
-        await Promise.all([worker(), worker(), worker()]);
+        await Promise.all([worker(), worker()]);
         if (abort) queue.forEach(s => { s.lastFail = Date.now(); });
         lastBatchAt = Date.now();
         quoteBatchRunning = false;
@@ -3454,7 +3473,7 @@
           chip.className = 'data-chip sim nowrap';
           chip.textContent = isPriceUnknown(stock) ? '価格未取得' : '擬似データ';
           note.textContent = failed
-            ? '実データを取得できませんでした。「更新」か「手入力」をお使いください。'
+            ? `実データを取得できませんでした。「更新」か「手入力」をお使いください。${stock.lastErr ? '（' + stock.lastErr + '）' : ''}`
             : '実データを取得できていません。「更新」で取得できます。';
         }
         tag.classList.add('hidden');
