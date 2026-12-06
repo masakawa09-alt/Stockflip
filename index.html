@@ -1438,7 +1438,16 @@
       color: var(--text-primary); font: inherit; text-align: left; cursor: pointer;
       touch-action: manipulation;
     }
-    .stock-menu-item[aria-current="true"] { background: rgba(0, 220, 130, .13); box-shadow: inset 0 0 0 1px rgba(0, 220, 130, .3); }
+    .stock-menu-row { display: flex; align-items: center; border-radius: 10px; position: relative; }
+    .stock-menu-row.is-current { background: rgba(0, 220, 130, .13); box-shadow: inset 0 0 0 1px rgba(0, 220, 130, .3); }
+    .stock-menu-row.shifting { transition: transform .16s ease; }
+    .stock-menu-row.dragging { z-index: 3; background: rgba(28, 38, 56, .98); box-shadow: 0 8px 22px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.18); transition: none; }
+    .stock-menu-item { flex: 1; min-width: 0; }
+    .sm-handle {
+      flex: none; width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--text-muted);
+      font-size: 20px; line-height: 1; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 10px;
+    }
+    .sm-handle:active, .dragging .sm-handle { color: var(--text-primary); cursor: grabbing; }
     .stock-menu-item .sm-code { font-size: 12px; font-weight: 800; min-width: 52px; }
     .stock-menu-item .sm-name { flex: 1; min-width: 0; font-size: 12px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .stock-menu-item .sm-pct { font-size: 12px; font-weight: 800; }
@@ -2194,7 +2203,7 @@
         <input id="proxyUrlInput" type="url" inputmode="url" autocapitalize="off" class="text-input mono" placeholder="https://xxxx.workers.dev" />
         <p class="setting-note" style="margin-top:6px;">株価が取得できないときの対策です。自分で用意した中継サーバーを入れると、最優先で使います。空欄なら公開の中継サービスを使います。</p>
       </div>
-      <p class="setting-note" id="appVersionNote" style="margin-top:10px;">StockFlip v1.1.0（2026-12-06）</p>
+      <p class="setting-note" id="appVersionNote" style="margin-top:10px;">StockFlip v1.2.0（2026-12-06）</p>
       <p class="setting-note">変更はすぐ反映され、この端末に保存されます。文字サイズは銘柄の詳細とマーケット画面に反映され、グラフ内の文字は変わりません。特大ではマーケット画面が縦に長くなる場合があります。</p>
     </div>
   </div>
@@ -4331,27 +4340,127 @@
         const vis = getVisibleIndices();
         const label = { all: '全部', held: '保有', watch: 'ウォッチ' }[state.filter] || '全部';
         // 各行：コード・名前・前日比（価格が不明なときは「—」）
-        m.innerHTML = `<div class="stock-menu-head">${escHtml(label)} ${vis.length}件 ・ タップでその銘柄へ</div>` + vis.map(idx => {
+        m.innerHTML = `<div class="stock-menu-head">${escHtml(label)} ${vis.length}件 ・ タップで移動 ／ ≡ をドラッグで並べ替え</div>` + vis.map(idx => {
           const st = state.stocks[idx];
           const unknown = isPriceUnknown(st);
           const pct = st.prevClose > 0 ? ((st.price - st.prevClose) / st.prevClose) * 100 : 0;
           const color = unknown ? 'var(--text-muted)' : (pct >= 0 ? 'var(--bull)' : 'var(--bear)');
           const txt = unknown ? '—' : (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
-          return `<button type="button" role="menuitem" class="stock-menu-item" data-jump-idx="${idx}" ${idx === state.currentIndex ? 'aria-current="true"' : ''}>
-            <span class="sm-code mono">${escHtml(st.ticker)}</span>
-            ${isHeld(st) ? '<span class="inv-dot" title="投資中"></span>' : ''}
-            <span class="sm-name">${escHtml(st.name || '')}</span>
-            <span class="sm-pct mono" style="color:${color}">${txt}</span>
-          </button>`;
+          return `<div class="stock-menu-row ${idx === state.currentIndex ? 'is-current' : ''}" data-row-idx="${idx}">
+            <button type="button" role="menuitem" class="stock-menu-item" data-jump-idx="${idx}" ${idx === state.currentIndex ? 'aria-current="true"' : ''}>
+              <span class="sm-code mono">${escHtml(st.ticker)}</span>
+              ${isHeld(st) ? '<span class="inv-dot" title="投資中"></span>' : ''}
+              <span class="sm-name">${escHtml(st.name || '')}</span>
+              <span class="sm-pct mono" style="color:${color}">${txt}</span>
+            </button>
+            <button type="button" class="sm-handle" data-handle-idx="${idx}" aria-label="${escHtml(st.ticker)} を並べ替え（ドラッグ、または上下キー）">≡</button>
+          </div>`;
         }).join('');
         m.classList.remove('hidden');
         b.classList.add('menu-open');
         b.setAttribute('aria-expanded', 'true');
         const cur = m.querySelector('[aria-current="true"]');
-        if (cur) m.scrollTop = Math.max(0, cur.offsetTop - 60);
+        if (cur) m.scrollTop = Math.max(0, cur.parentElement.offsetTop - 60);
+      }
+
+      /* ---- 並べ替え：表示中の銘柄だけを入れ替え、絞り込みで隠れている銘柄の位置は変えない ---- */
+      function reorderVisible(fromPos, toPos) {
+        const vis = getVisibleIndices();
+        if (fromPos === toPos || fromPos < 0 || toPos < 0 || fromPos >= vis.length || toPos >= vis.length) return false;
+        const cur = state.stocks[state.currentIndex];
+        const order = vis.map(i => state.stocks[i]);          // いま表示している順の銘柄
+        const [moved] = order.splice(fromPos, 1);
+        order.splice(toPos, 0, moved);
+        vis.forEach((slot, k) => { state.stocks[slot] = order[k]; }); // 同じ場所（スロット）に並べ直す
+        state.currentIndex = Math.max(0, state.stocks.indexOf(cur)); // 見ていた銘柄はそのまま
+        saveState();
+        renderCurrentStock();
+        return true;
+      }
+      function refreshStockMenuKeepScroll() {
+        const m = document.getElementById('stockMenu');
+        const top = m ? m.scrollTop : 0;
+        openStockMenu();
+        if (m) m.scrollTop = top;
+      }
+      function startMenuDrag(e, handle) {
+        const menu = document.getElementById('stockMenu');
+        const row = handle.closest('.stock-menu-row');
+        const rows = [...menu.querySelectorAll('.stock-menu-row')];
+        const from = rows.indexOf(row);
+        if (from < 0 || rows.length < 2) return;
+        e.preventDefault();
+        try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+        const h = row.offsetHeight;
+        const baseTop = rows[0].offsetTop;
+        const startY = e.clientY, startScroll = menu.scrollTop;
+        let curY = e.clientY, to = from, raf = 0;
+        row.classList.add('dragging');
+        rows.forEach(r => { if (r !== row) r.classList.add('shifting'); });
+        const apply = () => {
+          const dy = (curY - startY) + (menu.scrollTop - startScroll);
+          const maxDy = (rows.length - 1 - from) * h, minDy = -from * h;
+          const clamped = Math.max(minDy, Math.min(maxDy, dy));
+          row.style.transform = `translateY(${clamped}px)`;
+          to = Math.max(0, Math.min(rows.length - 1, Math.round((row.offsetTop - baseTop + clamped) / h)));
+          rows.forEach((r, i) => {
+            if (r === row) return;
+            let shift = 0;
+            if (from < to && i > from && i <= to) shift = -h;
+            if (from > to && i >= to && i < from) shift = h;
+            r.style.transform = shift ? `translateY(${shift}px)` : '';
+          });
+        };
+        // メニューの上端・下端に近づいたら自動でスクロール
+        const tick = () => {
+          const r = menu.getBoundingClientRect();
+          if (curY < r.top + 36) menu.scrollTop -= 7; else if (curY > r.bottom - 36) menu.scrollTop += 7;
+          apply();
+          raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        const move = ev => { curY = ev.clientY; apply(); };
+        const finish = commit => {
+          cancelAnimationFrame(raf);
+          handle.removeEventListener('pointermove', move);
+          handle.removeEventListener('pointerup', up);
+          handle.removeEventListener('pointercancel', cancel);
+          rows.forEach(r => { r.classList.remove('dragging', 'shifting'); r.style.transform = ''; });
+          if (commit && to !== from) { reorderVisible(from, to); refreshStockMenuKeepScroll(); }
+        };
+        const up = () => finish(true);
+        const cancel = () => finish(false);
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('pointerup', up);
+        handle.addEventListener('pointercancel', cancel);
       }
 
       function bindEvents() {
+        const stockMenuEl = document.getElementById('stockMenu');
+        if (stockMenuEl) {
+          stockMenuEl.addEventListener('pointerdown', e => {
+            const handle = e.target.closest('.sm-handle');
+            if (handle && (e.button === 0 || e.pointerType === 'touch' || e.pointerType === 'pen')) startMenuDrag(e, handle);
+          });
+          // キーボード：≡ にフォーカスして上下キーで1つずつ移動
+          stockMenuEl.addEventListener('keydown', e => {
+            const handle = e.target.closest('.sm-handle');
+            if (!handle || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+            e.preventDefault();
+            const rows = [...stockMenuEl.querySelectorAll('.stock-menu-row')];
+            const from = rows.indexOf(handle.closest('.stock-menu-row'));
+            const to = from + (e.key === 'ArrowUp' ? -1 : 1);
+            if (to < 0 || to >= rows.length) return;
+            const id = handle.getAttribute('data-handle-idx');
+            const moving = state.stocks[Number(id)];
+            if (reorderVisible(from, to)) {
+              refreshStockMenuKeepScroll();
+              const newIdx = state.stocks.indexOf(moving);
+              const nh = stockMenuEl.querySelector(`.sm-handle[data-handle-idx="${newIdx}"]`);
+              if (nh) nh.focus();
+            }
+          });
+        }
         document.querySelectorAll('.view-switch').forEach(button => {
           button.addEventListener('click', () => {
             const view = Number(button.dataset.view);
