@@ -2248,7 +2248,7 @@
         <input id="proxyUrlInput" type="url" inputmode="url" autocapitalize="off" class="text-input mono" placeholder="https://xxxx.workers.dev" />
         <p class="setting-note" style="margin-top:6px;">株価が取得できないときの対策です。自分で用意した中継サーバーを入れると、最優先で使います。空欄なら公開の中継サービスを使います。</p>
       </div>
-      <p class="setting-note" id="appVersionNote" style="margin-top:10px;">StockFlip v1.3.0（2026-12-07）</p>
+      <p class="setting-note" id="appVersionNote" style="margin-top:10px;">StockFlip v1.3.1（2026-12-07）</p>
       <p class="setting-note">変更はすぐ反映され、この端末に保存されます。文字サイズは銘柄の詳細とマーケット画面に反映され、グラフ内の文字は変わりません。特大ではマーケット画面が縦に長くなる場合があります。</p>
     </div>
   </div>
@@ -2736,9 +2736,9 @@
           try {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed.stocks)) {
-              // Remove the original sample portfolio, but keep any stocks the user added.
-              const demoTickers = new Set(['3110.T','7201.T','7011.T','5020.T','3395.T']);
-              const userStocks = parsed.stocks.filter(stock => stock && stock.ticker && !demoTickers.has(stock.ticker) && stock.ticker !== '4188.T');
+              // 保存されている銘柄は、番号で選り分けずにそのまま使う。
+              // （以前、昔のサンプル銘柄を消す処理が、同じ番号でユーザーが登録した銘柄まで消していた：v1.3.1 で修正）
+              const userStocks = parsed.stocks.filter(stock => stock && stock.ticker);
               state = {
                 stocks: userStocks,
                 currentIndex: userStocks.length ? Math.max(0, Math.min(parsed.currentIndex || 0, userStocks.length - 1)) : 0,
